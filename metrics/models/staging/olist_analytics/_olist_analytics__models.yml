@@ -64,6 +64,27 @@ models:
         type: simple
         agg: count
         expr: order_id
+      # Building blocks of the rates. Summing a 0/1 flag, not filtering, keeps
+      # a row for every period: a filtered count returns no row for a month
+      # with zero matches, so 0% canceled would read as "no data".
+      - name: canceled_orders
+        label: Canceled orders
+        description: Orders that ended canceled or unavailable. Building block of cancellation_rate.
+        type: simple
+        agg: sum
+        expr: case when order_status in ('canceled', 'unavailable') then 1 else 0 end
+      - name: delivered_orders
+        label: Delivered orders
+        description: Orders delivered, on time or late. Building block of on_time_delivery_rate.
+        type: simple
+        agg: sum
+        expr: case when delivery_status <> 'not_delivered' then 1 else 0 end
+      - name: on_time_orders
+        label: On-time orders
+        description: Orders delivered on or before the promised date. Building block of on_time_delivery_rate.
+        type: simple
+        agg: sum
+        expr: case when delivery_status = 'on_time' then 1 else 0 end
 
   - name: stg_olist_analytics__order_items
     description: Order items from project 1's `fct_order_items`, one row per item.

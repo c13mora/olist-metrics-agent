@@ -22,21 +22,12 @@ metrics:
       Orders delivered on or before the promised date divided by delivered
       orders. Undelivered orders are left out, not counted as late.
     type: ratio
-    numerator:
-      name: orders
-      filter: "{{ Dimension('order__delivery_status') }} = 'on_time'"
-      alias: on_time_orders
-    denominator:
-      name: orders
-      filter: "{{ Dimension('order__delivery_status') }} <> 'not_delivered'"
-      alias: delivered_orders
+    numerator: on_time_orders
+    denominator: delivered_orders
 
   - name: cancellation_rate
     label: Cancellation rate
     description: Orders that ended canceled or unavailable divided by all orders.
     type: ratio
-    numerator:
-      name: orders
-      filter: "{{ Dimension('order__order_status') }} in ('canceled', 'unavailable')"
-      alias: canceled_orders
+    numerator: canceled_orders
     denominator: orders
