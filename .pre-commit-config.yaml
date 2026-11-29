@@ -23,3 +23,10 @@ repos:
         entry: uv run ruff format --check
         language: system
         types: [python]
+      # Same idea for SQL: the locked sqlfluff and dbt templater versions.
+      - id: sqlfluff-lint
+        name: sqlfluff lint
+        entry: uv run sqlfluff lint
+        language: system
+        types: [sql]
+        files: ^metrics/models/
