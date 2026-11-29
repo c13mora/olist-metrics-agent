@@ -1,0 +1,12 @@
+sources:
+  - name: olist_analytics
+    description: >
+      Marts of project 1 (olist-analytics, tag v1.0.0), read from its DuckDB
+      file. Their tests live in that project; here they are inputs.
+    database: olist
+    schema: main_marts
+    tables:
+      - name: fct_deliveries
+        description: One row per order, every order, with delivery timings and status.
+      - name: dim_date
+        description: Date spine, one row per day.

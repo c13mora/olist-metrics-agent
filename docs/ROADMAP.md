@@ -68,7 +68,7 @@ becomes the buffer. Phase 3 must start by early January.
       1's marts)
 
 ## Phase 1 — Metrics layer (~6 h, hard timebox)
-- [ ] Check current docs and versions: MetricFlow with dbt Core on DuckDB
+- [x] Check current docs and versions: MetricFlow with dbt Core on DuckDB
 - [ ] Write the metric definitions first (`docs/metrics.md`): formula, source
       mart, and a rule for each ambiguous case (does GMV include canceled
       orders? which date drives "monthly"? is a second order on the same day

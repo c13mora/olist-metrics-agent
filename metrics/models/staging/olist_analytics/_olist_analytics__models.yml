@@ -1,0 +1,45 @@
+models:
+  - name: stg_olist_analytics__deliveries
+    description: Orders from project 1's `fct_deliveries`, one row per order.
+    semantic_model:
+      enabled: true
+      # Semantic model names can't contain "__", so the stg_ name can't be
+      # reused. The agent sees this shorter name.
+      name: deliveries
+    agg_time_dimension: purchase_date
+    columns:
+      - name: order_id
+        description: Order identifier.
+        entity:
+          type: primary
+          name: order
+        data_tests:
+          - unique
+          - not_null
+      - name: purchase_date
+        description: Day the customer placed the order.
+        granularity: day
+        dimension:
+          type: time
+      - name: customer_state
+        description: Customer's state (two-letter code).
+        dimension:
+          type: categorical
+    metrics:
+      - name: orders
+        description: Number of orders placed (smoke test; final definition in docs/metrics.md).
+        type: simple
+        agg: count
+        expr: order_id
+
+  - name: stg_olist_analytics__dates
+    description: Project 1's date spine; MetricFlow's time spine, one row per day.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        description: Calendar day.
+        granularity: day
+        data_tests:
+          - unique
+          - not_null

@@ -1,0 +1,25 @@
+olist_metrics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # This project's own file, for its views. Relative to metrics/, where
+      # dbt and mf run.
+      path: "../data/metrics.duckdb"
+      schema: main
+      threads: 4
+      # Project 1's marts, opened read-only so nothing here can change them
+      # (decision 001). Referred to as the `olist` database in sources.
+      attach:
+        - path: "{{ env_var('OLIST_DUCKDB_PATH') }}"
+          alias: olist
+          read_only: true
+
+    # Used by SQLFluff (see .sqlfluff), which runs from the repo root and in CI
+    # without project 1's file. Linting only compiles SQL, so an in-memory
+    # database with nothing attached is enough.
+    lint:
+      type: duckdb
+      path: ":memory:"
+      schema: main
+      threads: 1

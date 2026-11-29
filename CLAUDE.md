@@ -53,7 +53,17 @@ docs/        ROADMAP.md, metrics.md and decision records (docs/decisions/)
 uv sync                      # install Python dependencies
 uv run pre-commit install    # once per clone
 uv run pre-commit run --all-files   # lint, exactly as CI does
+
+# From metrics/. mf needs DBT_PROFILES_DIR=. and, on Windows, PYTHONUTF8=1
+# (its spinner crashes printing emoji otherwise).
+uv run dbt build --profiles-dir .                        # views + tests
+uv run mf validate-configs                               # semantic checks, incl. against the data
+uv run mf list dimensions --metrics orders
+uv run mf query --metrics orders --group-by metric_time__month
 ```
+
+MetricFlow names a dimension after its *entity*, not its semantic model:
+`order__customer_state`, not `deliveries__customer_state`.
 
 ## Data and domain notes
 
