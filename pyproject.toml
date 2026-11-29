@@ -1,0 +1,16 @@
+[project]
+name = "olist-metrics-agent"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pre-commit==4.7.0",
+    "ruff==0.17.6",
+]
+
+[tool.ruff.lint]
+# Defaults (E, F) plus import order, bugbear and pyupgrade: cheap rules that
+# catch real mistakes without turning lint into a style debate.
+extend-select = ["I", "B", "UP"]
