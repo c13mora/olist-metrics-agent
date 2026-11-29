@@ -56,14 +56,14 @@ At 3 h/week this leaves no buffer week. Any time gained over the holidays
 becomes the buffer. Phase 3 must start by early January.
 
 ## Phase 0 — Setup (~2 h)
-- [ ] Git repo on a `phase-0-setup` branch; public GitHub repo
+- [x] Git repo on a `phase-0-setup` branch; public GitHub repo
       `c13mora/olist-metrics-agent`
 - [x] MIT licence, `.gitignore` (data, DuckDB files, `.env`, build output),
       README stub
 - [x] Python env with uv; Python version pinned
 - [x] Project `CLAUDE.md` filled in from the template
-- [ ] Get project 1's marts locally; document the steps in the README
-- [ ] Linting + pre-commit; CI that runs lint
+- [x] Get project 1's marts locally; document the steps in the README
+- [x] Linting + pre-commit; CI that runs lint
 - [x] Decision record 001 (setup choices, mainly how this repo gets project
       1's marts)
 

@@ -74,6 +74,7 @@ so other people's releases cannot break the build (a lesson from project 1).
   (F401, I001) and `ruff format`. The file was then removed.
 - `git check-ignore` confirmed that `data/`, `*.duckdb`, `.env`, `.env.*`
   and key files are ignored, and that `.env.example` is not.
-- Read project 1's DuckDB file read-only: 8 tables in `main_marts`,
-  112,650 rows in `fct_order_items`.
-- CI on GitHub: checked on the Phase 0 pull request.
+- Read project 1's DuckDB file read-only through `OLIST_DUCKDB_PATH`:
+  8 tables in `main_marts`, 112,650 rows in `fct_order_items`. Project 1's
+  `v1.0.0` tag points to its current `main` (`65d8df0`).
+- CI on GitHub: the Lint job passed on the Phase 0 pull request (#1).
