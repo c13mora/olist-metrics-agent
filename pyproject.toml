@@ -12,6 +12,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "pre-commit==4.7.0",
+    "pytest==9.2.0",
     "ruff==0.17.6",
     "sqlfluff==4.5.0",
     "sqlfluff-templater-dbt==4.5.0",
@@ -21,3 +22,6 @@ dev = [
 # Defaults (E, F) plus import order, bugbear and pyupgrade: cheap rules that
 # catch real mistakes without turning lint into a style debate.
 extend-select = ["I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

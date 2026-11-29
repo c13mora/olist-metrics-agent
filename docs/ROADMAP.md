@@ -80,7 +80,7 @@ becomes the buffer. Phase 3 must start by early January.
 - [x] Timebox check at 6 h: if MetricFlow still blocks, switch to a YAML
       metric registry plus a small Python compiler (YAML → SQL), and record
       why
-- [ ] Tests on 3+ known values, reconciled with hand-written SQL and with
+- [x] Tests on 3+ known values, reconciled with hand-written SQL and with
       project 1's dashboard figures
 - [ ] CI builds the marts on real data and validates the metrics
 - [ ] Decision record 002

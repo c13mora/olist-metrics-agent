@@ -60,6 +60,9 @@ uv run dbt build --profiles-dir .                        # views + tests
 uv run mf validate-configs                               # semantic checks, incl. against the data
 uv run mf list dimensions --metrics orders
 uv run mf query --metrics orders --group-by metric_time__month
+
+# From the repo root, after `dbt build`: metric tests through MetricFlow
+uv run pytest
 ```
 
 MetricFlow names a dimension after its *entity*, not its semantic model:

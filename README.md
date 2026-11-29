@@ -69,6 +69,13 @@ uv run mf validate-configs
 uv run mf query --metrics orders --group-by metric_time__month
 ```
 
+Then, from the repo root, test every metric against known values and
+hand-written SQL:
+
+```bash
+uv run pytest
+```
+
 ## Licence
 
 Code: [MIT](LICENSE). Data: the
