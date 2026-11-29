@@ -14,6 +14,7 @@ final as (
         customer_state,
         order_status,
         purchase_date,
+        purchased_at,
         delivery_date,
         estimated_delivery_date,
         delivery_status,

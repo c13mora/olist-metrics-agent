@@ -63,7 +63,9 @@ uv run mf query --metrics orders --group-by metric_time__month
 ```
 
 MetricFlow names a dimension after its *entity*, not its semantic model:
-`order__customer_state`, not `deliveries__customer_state`.
+`order__customer_state`, `product__category`, `customer__first_order_state`;
+a foreign entity is itself a group-by (`seller`). Order-level metrics can't
+be split by product or seller (docs/metrics.md, rule 5); MetricFlow refuses.
 
 ## Data and domain notes
 

@@ -1,0 +1,54 @@
+models:
+  - name: int_orders__aggregated_to_customers
+    description: >
+      One row per customer (customer_unique_id): first order date and state,
+      and whether they ordered again on a later day. Grain for the
+      repeat-customer rate.
+    semantic_model:
+      enabled: true
+      name: customers
+    agg_time_dimension: first_purchase_date
+    columns:
+      - name: customer_unique_id
+        description: The person; never Olist's per-order customer_id.
+        entity:
+          type: primary
+          name: customer
+        data_tests:
+          - unique
+          - not_null
+      - name: first_purchase_date
+        description: Day of the customer's first order; the customer's cohort date.
+        granularity: day
+        dimension:
+          type: time
+        data_tests:
+          - not_null
+      - name: first_order_state
+        description: State the customer's first order shipped to.
+        dimension:
+          type: categorical
+      - name: order_count
+        description: Orders placed by the customer, same-day orders included.
+      - name: has_ordered_again
+        description: True if the customer placed an order on a later day than their first.
+        dimension:
+          type: categorical
+        data_tests:
+          - not_null
+    metrics:
+      - name: customers
+        label: Customers
+        description: Customers (people), counted on the day of their first order, i.e. new customers.
+        type: simple
+        agg: count
+        expr: customer_unique_id
+      - name: repeat_customer_rate
+        label: Repeat-customer rate
+        description: >
+          Share of customers, grouped by the date of their first order, who
+          ordered again on a later day, at any time in the data. Same-day
+          second orders don't count. Recent cohorts had less time to return.
+        type: simple
+        agg: average
+        expr: case when has_ordered_again then 1.0 else 0.0 end
