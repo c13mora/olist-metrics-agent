@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # uv pinned to the version used locally, so CI and laptops resolve and
+      # run the same way.
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.12.10"
+          python-version: "3.13"
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      # The same hooks as a local commit, over every file: one definition of
+      # "lint" for both.
+      - name: Run pre-commit hooks
+        run: uv run pre-commit run --all-files --show-diff-on-failure
