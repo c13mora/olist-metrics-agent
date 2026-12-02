@@ -29,3 +29,77 @@ jobs:
       # "lint" for both.
       - name: Run pre-commit hooks
         run: uv run pre-commit run --all-files --show-diff-on-failure
+
+  metrics:
+    # Proves the README's promise on every run: project 1 at its pinned tag,
+    # built from the Kaggle data, gives marts on which every metric validates
+    # and reconciles. Project 1 is rebuilt each time (about 2.5 minutes)
+    # rather than cached, so nothing stale can hide a break (decision 002).
+    name: Build and test metrics on real data
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      OLIST_DUCKDB_PATH: ${{ github.workspace }}/olist-analytics/data/olist.duckdb
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      # Project 1, at the tag the README pins.
+      - name: Check out olist-analytics v1.0.0
+        uses: actions/checkout@v7.0.1
+        with:
+          repository: c13mora/olist-analytics
+          ref: v1.0.0
+          path: olist-analytics
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          version: "0.12.10"
+          python-version: "3.13"
+
+      # The CSVs are never committed. The dataset never changes, so it is
+      # downloaded from Kaggle once and cached.
+      - name: Restore Olist CSVs from cache
+        id: olist-csvs
+        uses: actions/cache@v6.1.0
+        with:
+          path: olist-analytics/data/raw
+          key: olist-csvs-v1
+
+      - name: Download Olist CSVs from Kaggle
+        if: steps.olist-csvs.outputs.cache-hit != 'true'
+        env:
+          # Repository secret; Kaggle CLI 2.2+ reads the token from this variable.
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        # Same pin as project 1's CI. Kaggle imports six without declaring it.
+        run: uvx --from "kaggle==2.2.5" --with six kaggle datasets download olistbr/brazilian-ecommerce -p olist-analytics/data/raw --unzip
+
+      # 700 days from project 1's day 0 (2016-12-31) reaches past the last
+      # order (October 2018). -s olist skips its dbt-project-evaluator models.
+      - name: Build project 1's marts
+        working-directory: olist-analytics
+        run: |
+          uv sync --locked
+          uv run python ingestion/replay.py --reset
+          uv run python ingestion/replay.py --days 700
+          cd dbt
+          uv run dbt deps --profiles-dir .
+          uv run dbt build -s olist --profiles-dir .
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Build and test the metrics project
+        working-directory: metrics
+        run: uv run dbt build --profiles-dir .
+
+      - name: Validate the semantic layer against the data
+        working-directory: metrics
+        env:
+          DBT_PROFILES_DIR: .
+        run: uv run mf validate-configs
+
+      - name: Reconcile every metric (pytest)
+        run: uv run pytest
