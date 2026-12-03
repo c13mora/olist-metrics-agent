@@ -1,0 +1,23 @@
+name: olist_metrics
+version: "1.0.0"
+config-version: 2
+
+profile: olist_metrics
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  olist_metrics:
+    staging:
+      +materialized: view
+      +schema: staging
+    # Views, not ephemeral: a semantic model must sit on a real relation.
+    intermediate:
+      +materialized: view
+      +schema: intermediate

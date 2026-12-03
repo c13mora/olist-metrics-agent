@@ -68,22 +68,22 @@ becomes the buffer. Phase 3 must start by early January.
       1's marts)
 
 ## Phase 1 — Metrics layer (~6 h, hard timebox)
-- [ ] Check current docs and versions: MetricFlow with dbt Core on DuckDB
-- [ ] Write the metric definitions first (`docs/metrics.md`): formula, source
+- [x] Check current docs and versions: MetricFlow with dbt Core on DuckDB
+- [x] Write the metric definitions first (`docs/metrics.md`): formula, source
       mart, and a rule for each ambiguous case (does GMV include canceled
       orders? which date drives "monthly"? is a second order on the same day
       a repeat?)
-- [ ] Semantic models over the marts, with dimensions: order date
+- [x] Semantic models over the marts, with dimensions: order date
       (day/week/month), customer state, product category, seller
-- [ ] 8 metrics: GMV, orders, AOV, on-time delivery rate, average review
+- [x] 8 metrics: GMV, orders, AOV, on-time delivery rate, average review
       score, repeat-customer rate, freight % of GMV, cancellation rate
-- [ ] Timebox check at 6 h: if MetricFlow still blocks, switch to a YAML
+- [x] Timebox check at 6 h: if MetricFlow still blocks, switch to a YAML
       metric registry plus a small Python compiler (YAML → SQL), and record
       why
-- [ ] Tests on 3+ known values, reconciled with hand-written SQL and with
+- [x] Tests on 3+ known values, reconciled with hand-written SQL and with
       project 1's dashboard figures
-- [ ] CI builds the marts on real data and validates the metrics
-- [ ] Decision record 002
+- [x] CI builds the marts on real data and validates the metrics
+- [x] Decision record 002
 
 **Done when:** every metric queries correctly from the CLI by any dimension
 and grain, with tests on 3+ known values.

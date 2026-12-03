@@ -51,6 +51,31 @@ uv sync
 uv run pre-commit install
 ```
 
+### 4. Build and query the metrics
+
+MetricFlow's `mf` CLI needs two more environment variables: `DBT_PROFILES_DIR=.`
+(the profile lives in `metrics/`) and, on Windows only, `PYTHONUTF8=1`.
+PowerShell, for the current session:
+
+```powershell
+$env:DBT_PROFILES_DIR = "."; $env:PYTHONUTF8 = "1"
+```
+
+Then, from `metrics/`:
+
+```bash
+uv run dbt build --profiles-dir .
+uv run mf validate-configs
+uv run mf query --metrics orders --group-by metric_time__month
+```
+
+Then, from the repo root, test every metric against known values and
+hand-written SQL:
+
+```bash
+uv run pytest
+```
+
 ## Licence
 
 Code: [MIT](LICENSE). Data: the

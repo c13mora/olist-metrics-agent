@@ -1,0 +1,242 @@
+# Semantic model names can't contain "__", so each one is named explicitly.
+# They are what the agent sees. Every metric's time axis is the order's
+# purchase date (docs/metrics.md, rule 1).
+
+models:
+  - name: stg_olist_analytics__deliveries
+    description: Orders from project 1's `fct_deliveries`, one row per order, every order.
+    semantic_model:
+      enabled: true
+      name: orders
+    agg_time_dimension: purchase_date
+    columns:
+      - name: order_id
+        description: Order identifier.
+        entity:
+          type: primary
+          name: order
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_unique_id
+        description: The person who placed the order.
+        data_tests:
+          - not_null
+      - name: customer_state
+        description: State the order shipped to (two-letter code).
+        dimension:
+          type: categorical
+      - name: order_status
+        description: Latest status of the order (delivered, shipped, canceled, unavailable, ...).
+        dimension:
+          type: categorical
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [created, approved, invoiced, processing, shipped, delivered, canceled, unavailable]
+      - name: purchase_date
+        description: Day the customer placed the order.
+        granularity: day
+        dimension:
+          type: time
+        data_tests:
+          - not_null
+      - name: purchased_at
+        description: Timestamp the order was placed; orders a customer's orders.
+      - name: delivery_date
+        description: Day the order reached the customer; null if not delivered.
+      - name: estimated_delivery_date
+        description: Day Olist promised delivery by.
+      - name: delivery_status
+        description: on_time, late or not_delivered, from the delivery date (project 1, decision 004).
+        dimension:
+          type: categorical
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [on_time, late, not_delivered]
+      - name: has_timestamp_anomaly
+        description: True when the order's timestamps are out of order; flagged, not removed.
+    metrics:
+      - name: orders
+        label: Orders
+        description: Orders placed, in any status, including orders with no items.
+        type: simple
+        agg: count
+        expr: order_id
+      # Building blocks of the rates. Summing a 0/1 flag, not filtering, keeps
+      # a row for every period: a filtered count returns no row for a month
+      # with zero matches, so 0% canceled would read as "no data".
+      - name: canceled_orders
+        label: Canceled orders
+        description: Orders that ended canceled or unavailable. Building block of cancellation_rate.
+        type: simple
+        agg: sum
+        expr: case when order_status in ('canceled', 'unavailable') then 1 else 0 end
+      - name: delivered_orders
+        label: Delivered orders
+        description: Orders delivered, on time or late. Building block of on_time_delivery_rate.
+        type: simple
+        agg: sum
+        expr: case when delivery_status <> 'not_delivered' then 1 else 0 end
+      - name: on_time_orders
+        label: On-time orders
+        description: Orders delivered on or before the promised date. Building block of on_time_delivery_rate.
+        type: simple
+        agg: sum
+        expr: case when delivery_status = 'on_time' then 1 else 0 end
+
+  - name: stg_olist_analytics__order_items
+    description: Order items from project 1's `fct_order_items`, one row per item.
+    semantic_model:
+      enabled: true
+      name: order_items
+    agg_time_dimension: purchase_date
+    columns:
+      - name: order_item_key
+        description: Order item identifier (order and item sequence).
+        entity:
+          type: primary
+          name: order_item
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: The item's order.
+        entity:
+          type: foreign
+          name: order
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_olist_analytics__deliveries')
+                field: order_id
+      - name: product_id
+        description: The product sold.
+        entity:
+          type: foreign
+          name: product
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_olist_analytics__products')
+                field: product_id
+      - name: seller_id
+        description: The seller who sold the item.
+        entity:
+          type: foreign
+          name: seller
+        data_tests:
+          - not_null
+      - name: order_status
+        description: Latest status of the item's order.
+      - name: purchase_date
+        description: Day the item's order was placed.
+        granularity: day
+        dimension:
+          type: time
+      - name: price
+        description: Item price in R$, excluding freight.
+      - name: freight_value
+        description: Freight charged for the item, in R$.
+    metrics:
+      - name: gmv
+        label: GMV
+        description: >
+          Gross merchandise value: sum of item prices in R$, excluding freight,
+          for orders in any status, canceled included. "Revenue" and "sales"
+          mean this metric.
+        type: simple
+        agg: sum
+        expr: price
+      - name: freight
+        label: Freight
+        description: Freight charged in R$, for orders in any status. Building block of freight_pct_of_gmv.
+        type: simple
+        agg: sum
+        expr: freight_value
+      - name: orders_with_items
+        label: Orders with items
+        description: Orders that have at least one item. Building block of aov.
+        type: simple
+        agg: count_distinct
+        expr: order_id
+
+  - name: stg_olist_analytics__reviews
+    description: Reviews from project 1's `fct_reviews`, one row per review of an order.
+    semantic_model:
+      enabled: true
+      name: reviews
+    agg_time_dimension: purchase_date
+    columns:
+      - name: review_key
+        description: Review identifier (review and order).
+        entity:
+          type: primary
+          name: review
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: The reviewed order.
+        entity:
+          type: foreign
+          name: order
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_olist_analytics__deliveries')
+                field: order_id
+      - name: purchase_date
+        description: Day the reviewed order was placed (not the review date).
+        granularity: day
+        dimension:
+          type: time
+      - name: review_score
+        description: Score from 1 to 5.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+    metrics:
+      - name: average_review_score
+        label: Average review score
+        description: Mean review score (1-5) over all reviews, including reviews of canceled orders.
+        type: simple
+        agg: average
+        expr: review_score
+
+  - name: stg_olist_analytics__products
+    description: Products from project 1's `dim_products`, one row per product.
+    semantic_model:
+      enabled: true
+      name: products
+    columns:
+      - name: product_id
+        description: Product identifier.
+        entity:
+          type: primary
+          name: product
+        data_tests:
+          - unique
+          - not_null
+      - name: product_category_name_english
+        description: Product category, in English.
+        dimension:
+          type: categorical
+          name: category
+        data_tests:
+          - not_null
+
+  - name: stg_olist_analytics__dates
+    description: Project 1's date spine; MetricFlow's time spine, one row per day.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        description: Calendar day.
+        granularity: day
+        data_tests:
+          - unique
+          - not_null

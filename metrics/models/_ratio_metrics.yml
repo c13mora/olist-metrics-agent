@@ -1,0 +1,33 @@
+# Ratio metrics, built from the simple metrics defined on each model.
+# Definitions: docs/metrics.md.
+
+metrics:
+  - name: aov
+    label: Average order value
+    description: GMV in R$ divided by orders with at least one item.
+    type: ratio
+    numerator: gmv
+    denominator: orders_with_items
+
+  - name: freight_pct_of_gmv
+    label: Freight % of GMV
+    description: Freight divided by GMV, over the same items (a fraction; 0.17 = 17%).
+    type: ratio
+    numerator: freight
+    denominator: gmv
+
+  - name: on_time_delivery_rate
+    label: On-time delivery rate
+    description: >
+      Orders delivered on or before the promised date divided by delivered
+      orders. Undelivered orders are left out, not counted as late.
+    type: ratio
+    numerator: on_time_orders
+    denominator: delivered_orders
+
+  - name: cancellation_rate
+    label: Cancellation rate
+    description: Orders that ended canceled or unavailable divided by all orders.
+    type: ratio
+    numerator: canceled_orders
+    denominator: orders

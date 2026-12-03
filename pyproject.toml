@@ -2,15 +2,26 @@
 name = "olist-metrics-agent"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "dbt-core==1.12.7",
+    "dbt-duckdb==1.11.1",
+    "dbt-metricflow[dbt-duckdb]==0.16.0",
+    "duckdb==1.5.5",
+]
 
 [dependency-groups]
 dev = [
     "pre-commit==4.7.0",
+    "pytest==9.2.0",
     "ruff==0.17.6",
+    "sqlfluff==4.5.0",
+    "sqlfluff-templater-dbt==4.5.0",
 ]
 
 [tool.ruff.lint]
 # Defaults (E, F) plus import order, bugbear and pyupgrade: cheap rules that
 # catch real mistakes without turning lint into a style debate.
 extend-select = ["I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
