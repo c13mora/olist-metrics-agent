@@ -82,8 +82,8 @@ becomes the buffer. Phase 3 must start by early January.
       why
 - [x] Tests on 3+ known values, reconciled with hand-written SQL and with
       project 1's dashboard figures
-- [ ] CI builds the marts on real data and validates the metrics
-- [ ] Decision record 002
+- [x] CI builds the marts on real data and validates the metrics
+- [x] Decision record 002
 
 **Done when:** every metric queries correctly from the CLI by any dimension
 and grain, with tests on 3+ known values.
