@@ -68,6 +68,10 @@ uv run pytest
 uv run python -m server.app
 ```
 
+Claude Desktop runs the server in the background and it holds the DuckDB files
+open: quit Desktop before `dbt build` or `pytest`, or they fail with "being
+used by another process".
+
 MetricFlow names a dimension after its *entity*, not its semantic model:
 `order__customer_state`, `product__category`, `customer__first_order_state`;
 a foreign entity is itself a group-by (`seller`). Order-level metrics can't

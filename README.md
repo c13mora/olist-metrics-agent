@@ -76,6 +76,34 @@ hand-written SQL:
 uv run pytest
 ```
 
+### 5. Ask questions from Claude Desktop
+
+The MCP server exposes the metrics as three tools (`list_metrics`,
+`describe_metric`, `query_metric`). In Claude Desktop, open **Settings →
+Developer → Edit Config** and add an entry under `mcpServers`, keeping any
+servers already there:
+
+```json
+"olist-metrics": {
+  "command": "C:\\path\\to\\uv.exe",
+  "args": ["run", "--directory", "C:\\path\\to\\olist-metrics-agent", "python", "-m", "server.app"],
+  "env": {
+    "OLIST_DUCKDB_PATH": "C:\\path\\to\\olist-analytics\\data\\olist.duckdb",
+    "PYTHONUTF8": "1"
+  }
+}
+```
+
+- `command` is the full path to uv (`(Get-Command uv).Source` in PowerShell;
+  `which uv` on macOS/Linux): Desktop doesn't use your shell's `PATH`.
+- `env` is needed because the server doesn't inherit your environment
+  variables.
+- Restart Claude Desktop completely (quit it from the system tray).
+
+**Quit Claude Desktop before `dbt build` or `pytest`.** While it runs, the
+server holds the DuckDB files open, and DuckDB allows only one process to
+write a file; the build fails with "being used by another process".
+
 ## Licence
 
 Code: [MIT](LICENSE). Data: the
