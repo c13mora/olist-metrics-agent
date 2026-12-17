@@ -1,11 +1,15 @@
 # Ratio metrics, built from the simple metrics defined on each model.
-# Definitions: docs/metrics.md.
+# Definitions: docs/metrics.md. `meta: {agent: true}` marks the metrics the
+# MCP server shows the agent; building blocks stay hidden.
 
 metrics:
   - name: aov
     label: Average order value
     description: GMV in R$ divided by orders with at least one item.
     type: ratio
+    config:
+      meta:
+        agent: true
     numerator: gmv
     denominator: orders_with_items
 
@@ -13,6 +17,9 @@ metrics:
     label: Freight % of GMV
     description: Freight divided by GMV, over the same items (a fraction; 0.17 = 17%).
     type: ratio
+    config:
+      meta:
+        agent: true
     numerator: freight
     denominator: gmv
 
@@ -22,6 +29,9 @@ metrics:
       Orders delivered on or before the promised date divided by delivered
       orders. Undelivered orders are left out, not counted as late.
     type: ratio
+    config:
+      meta:
+        agent: true
     numerator: on_time_orders
     denominator: delivered_orders
 
@@ -29,5 +39,8 @@ metrics:
     label: Cancellation rate
     description: Orders that ended canceled or unavailable divided by all orders.
     type: ratio
+    config:
+      meta:
+        agent: true
     numerator: canceled_orders
     denominator: orders

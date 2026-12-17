@@ -62,6 +62,9 @@ models:
         label: Orders
         description: Orders placed, in any status, including orders with no items.
         type: simple
+        config:
+          meta:
+            agent: true
         agg: count
         expr: order_id
       # Building blocks of the rates. Summing a 0/1 flag, not filtering, keeps
@@ -147,6 +150,9 @@ models:
           for orders in any status, canceled included. "Revenue" and "sales"
           mean this metric.
         type: simple
+        config:
+          meta:
+            agent: true
         agg: sum
         expr: price
       - name: freight
@@ -204,6 +210,9 @@ models:
         label: Average review score
         description: Mean review score (1-5) over all reviews, including reviews of canceled orders.
         type: simple
+        config:
+          meta:
+            agent: true
         agg: average
         expr: review_score
 
