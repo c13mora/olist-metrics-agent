@@ -89,11 +89,12 @@ becomes the buffer. Phase 3 must start by early January.
 and grain, with tests on 3+ known values.
 
 ## Phase 2 — MCP server (~6 h)
-- [ ] Check current MCP Python SDK / FastMCP docs and versions
-- [ ] Tools:
+- [x] Check current MCP Python SDK / FastMCP docs and versions
+- [x] Tools:
   - `list_metrics()` → names + one-line descriptions
   - `describe_metric(name)` → definition, dimensions, grains, caveats
-  - `query_metric(metric, dimensions=[], filters={}, grain=None, start=None, end=None)` → rows
+  - `query_metric(metric, dimensions=[], filters={}, grain=None, start=None, end=None, order_by=None, limit=None)` → rows
+    (`order_by` and `limit` added for top-N questions)
 - [ ] Input validation with clear errors (unknown metric, dimension or grain;
       bad dates) so the agent can self-correct
 - [ ] Unit tests for each tool and each error path (no LLM calls), run in CI

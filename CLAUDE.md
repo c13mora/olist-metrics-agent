@@ -32,7 +32,7 @@ Engineering roles.
 | Python env | uv |
 | Source data | Project 1's marts, read from its DuckDB file (`OLIST_DUCKDB_PATH`, schema `main_marts`); see decision 001 |
 | Metrics layer | dbt Semantic Layer (MetricFlow) on DuckDB; fallback: YAML registry + Python compiler |
-| Agent interface | MCP server in Python (FastMCP) |
+| Agent interface | MCP server, official Python SDK (`mcp`, `MCPServer`), stdio |
 | Client | Claude Desktop / Claude Code |
 | Evals | Python script, Anthropic API, Claude Haiku |
 | CI/CD | GitHub Actions |
@@ -41,7 +41,7 @@ Engineering roles.
 
 ```
 metrics/     semantic layer definitions
-server/      MCP server
+server/      MCP server: metrics_service.py (logic), app.py (MCP tools)
 evals/       questions, gold SQL, runner, results
 data/        DuckDB files and raw data (gitignored, never commit)
 docs/        ROADMAP.md, metrics.md and decision records (docs/decisions/)
@@ -61,8 +61,11 @@ uv run mf validate-configs                               # semantic checks, incl
 uv run mf list dimensions --metrics orders
 uv run mf query --metrics orders --group-by metric_time__month
 
-# From the repo root, after `dbt build`: metric tests through MetricFlow
+# From the repo root, after `dbt build`: metric and server tests
 uv run pytest
+
+# The MCP server over stdio (what Claude Desktop/Code start)
+uv run python -m server.app
 ```
 
 MetricFlow names a dimension after its *entity*, not its semantic model:
