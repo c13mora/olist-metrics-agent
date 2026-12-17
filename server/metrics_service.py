@@ -13,6 +13,7 @@ lists the valid options, so the agent can correct itself.
 """
 
 import datetime
+import difflib
 import os
 import pathlib
 from decimal import Decimal
@@ -28,6 +29,8 @@ GRAINS = ("day", "week", "month", "quarter", "year")
 # return one row per id, which answers no business question.
 ENTITY_GROUP_BYS = ("seller",)
 MAX_ROWS = 500
+# Above this many valid values, an error shows examples instead of all of them.
+MAX_LISTED_VALUES = 30
 
 
 class MetricsError(ValueError):
@@ -85,6 +88,7 @@ class MetricsService:
             for metric in self._mf.list_metrics()
             if (metric.config and metric.config.meta or {}).get("agent")
         }
+        self._values: dict[tuple[str, str], list[str]] = {}
 
     # --- what the agent can ask for -----------------------------------------
 
@@ -136,6 +140,13 @@ class MetricsService:
                 f"Unknown grain {grain!r}. Use one of: {', '.join(GRAINS)}."
             )
 
+        start_at = _parse_date("start", start)
+        end_at = _parse_date("end", end)
+        if start_at and end_at and start_at > end_at:
+            raise MetricsError(f"start ({start}) is after end ({end}).")
+        if limit is not None and limit < 1:
+            raise MetricsError(f"limit must be 1 or more, got {limit}.")
+
         group_by = list(dimensions)
         if grain is not None:
             group_by.insert(0, f"metric_time__{grain}")
@@ -151,13 +162,16 @@ class MetricsService:
                     f"Use one of: {', '.join(columns)} (prefix '-' for descending)."
                 )
 
-        where = [self._where_clause(name, value) for name, value in filters.items()]
+        where = [
+            self._where_clause(name, self._resolve_values(metric, name, value))
+            for name, value in filters.items()
+        ]
         request = MetricFlowQueryRequest.create(
             metric_names=[metric],
             group_by_names=group_by,
             where_constraints=where or None,
-            time_constraint_start=_parse_date("start", start),
-            time_constraint_end=_parse_date("end", end),
+            time_constraint_start=start_at,
+            time_constraint_end=end_at,
             order_by_names=list(order_by or []) or None,
             limit=limit,
         )
@@ -199,12 +213,55 @@ class MetricsService:
         ]
         return sorted(dimensions, key=lambda d: d["name"])
 
-    @staticmethod
-    def _where_clause(name: str, value: str | list[str]) -> str:
+    def _allowed_values(self, metric: str, name: str) -> list[str]:
+        key = (metric, name)
+        if key not in self._values:
+            if name in ENTITY_GROUP_BYS:
+                # MetricFlow won't list an entity's values directly; grouping
+                # the metric by it gives every id that has data.
+                request = MetricFlowQueryRequest.create(
+                    metric_names=[metric], group_by_names=[name]
+                )
+                table = self._mf.query(mf_request=request).result_df
+                values = [str(row[0]) for row in table.rows]
+            else:
+                values = self._mf.get_dimension_values([metric], name)
+            self._values[key] = sorted(values)
+        return self._values[key]
+
+    def _resolve_values(
+        self, metric: str, name: str, value: str | list[str]
+    ) -> list[str]:
+        """The filter's values as stored in the data.
+
+        A value that differs only in case ("sp", "true") is corrected. Any other
+        unknown value is an error: filtering on it would silently match nothing.
+        """
         values = [value] if isinstance(value, str) else list(value)
         if not values:
             raise MetricsError(f"Filter on {name!r} has no values.")
+        allowed = self._allowed_values(metric, name)
+        by_lower = {v.lower(): v for v in allowed}
+        resolved, unknown = [], []
+        for v in map(str, values):
+            match = v if v in allowed else by_lower.get(v.lower())
+            (resolved if match else unknown).append(match or v)
+        if unknown:
+            message = f"Unknown value(s) {unknown} for {name!r}."
+            close = difflib.get_close_matches(unknown[0], allowed, n=3, cutoff=0.6)
+            if close:
+                message += f" Did you mean: {', '.join(close)}?"
+            if len(allowed) <= MAX_LISTED_VALUES:
+                message += f" Valid values: {', '.join(allowed)}."
+            else:
+                examples = ", ".join(allowed[:10])
+                message += f" {len(allowed)} valid values, e.g. {examples}."
+            raise MetricsError(message)
+        return resolved
+
+    @staticmethod
+    def _where_clause(name: str, values: list[str]) -> str:
         # Entities are referenced with Entity(), dimensions with Dimension().
         kind = "Entity" if name in ENTITY_GROUP_BYS else "Dimension"
-        literals = ", ".join(_sql_literal(str(v)) for v in values)
+        literals = ", ".join(_sql_literal(v) for v in values)
         return f"{{{{ {kind}('{name}') }}}} in ({literals})"

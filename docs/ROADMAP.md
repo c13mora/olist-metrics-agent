@@ -95,7 +95,7 @@ and grain, with tests on 3+ known values.
   - `describe_metric(name)` → definition, dimensions, grains, caveats
   - `query_metric(metric, dimensions=[], filters={}, grain=None, start=None, end=None, order_by=None, limit=None)` → rows
     (`order_by` and `limit` added for top-N questions)
-- [ ] Input validation with clear errors (unknown metric, dimension or grain;
+- [x] Input validation with clear errors (unknown metric, dimension or grain;
       bad dates) so the agent can self-correct
 - [ ] Unit tests for each tool and each error path (no LLM calls), run in CI
 - [ ] Connect to Claude Desktop/Code; 5 sample questions end-to-end,
