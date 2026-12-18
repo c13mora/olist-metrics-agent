@@ -162,4 +162,5 @@ since the server doesn't inherit environment variables (README, step 5).
 - **Demo:** Claude Desktop answered 5 of 5 questions correctly against
   hand-written SQL, including the 1.89% cancellation rate (canceled +
   unavailable) for São Paulo in 2017 ([transcripts](../demo-transcripts.md)).
-- CI: CI_PENDING
+- **CI on PR #3:** both jobs passed; `pytest` 53/53 on marts rebuilt from
+  the Kaggle data, `dbt build` 30/30, `mf validate-configs` 0 errors.
