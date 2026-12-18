@@ -19,6 +19,7 @@ AGENT_METRICS = [
     "gmv",
     "on_time_delivery_rate",
     "orders",
+    "orders_with_items",
     "repeat_customer_rate",
 ]
 
@@ -39,8 +40,8 @@ async def test_exposes_three_tools(server):
 
 
 async def test_lists_only_the_agent_metrics(server):
-    # The 9 tagged `meta: {agent: true}`; building blocks such as
-    # orders_with_items stay hidden (decision 003).
+    # The 10 tagged `meta: {agent: true}`; building blocks such as
+    # canceled_orders stay hidden (decision 003).
     result = await call(server, "list_metrics")
     assert not result.is_error
     names = [m["name"] for m in result.structured_content["result"]]
@@ -124,3 +125,39 @@ async def test_error_message_reaches_the_agent(server):
     text = result.content[0].text
     assert "Unknown metric 'revenue'" in text
     assert "gmv" in text
+
+
+async def test_orders_containing_a_category(server, mf_config):
+    # The demo's Q5, answered directly instead of by GMV / AOV.
+    result = await call(
+        server,
+        "query_metric",
+        metric="orders_with_items",
+        filters={"product__category": "health_beauty"},
+        start="2018-01-01",
+        end="2018-12-31",
+    )
+    [row] = result.structured_content["rows"]
+    [(expected,)] = mf_config.sql_client.query(
+        "select count(distinct i.order_id)"
+        " from olist.main_marts.fct_order_items as i"
+        " inner join olist.main_marts.dim_products as p using (product_id)"
+        " where p.product_category_name_english = 'health_beauty'"
+        " and i.purchase_date between '2018-01-01' and '2018-12-31'"
+    ).rows
+    assert row["orders_with_items"] == expected == 5_402
+
+
+async def test_orders_containing_overlap_across_categories(server):
+    # Why the description says never to sum them (docs/metrics.md, rule 5).
+    by_category = await call(
+        server,
+        "query_metric",
+        metric="orders_with_items",
+        dimensions=["product__category"],
+    )
+    total = await call(server, "query_metric", metric="orders_with_items")
+    summed = sum(r["orders_with_items"] for r in by_category.structured_content["rows"])
+    [overall] = total.structured_content["rows"]
+    assert summed == 99_470
+    assert overall["orders_with_items"] == 98_666

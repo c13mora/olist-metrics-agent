@@ -21,13 +21,17 @@ agree with this file; if they don't, this file wins and the others are fixed.
 3. **A person is `customer_unique_id`,** never Olist's per-order
    `customer_id`.
 4. **Money is in Brazilian reais (R$),** as in the source.
-5. **Order-level metrics can't be split by product category or seller.** An
+5. **Orders by product category or seller means "orders containing".** An
    order can hold items from several categories and sellers (9,803 orders
-   have more than one item, 1,278 more than one seller), so "orders in
-   category X" has no single answer. MetricFlow enforces this: it only joins
-   many-to-one, so those dimensions are simply not offered for order-level
-   metrics. Item-level metrics (GMV, freight % of GMV, AOV) can be split by
-   them.
+   have more than one item, 1,278 more than one seller). So order-level
+   metrics (Orders, Cancellation rate, On-time delivery rate) are not split
+   by them: MetricFlow only joins many-to-one and doesn't offer those
+   dimensions. The question "how many orders included category X?" is
+   answered by **Orders containing items**, which counts orders with at
+   least one matching item. Those counts overlap: across all categories they
+   add up to 99,470, against 98,666 orders with items, so they must never be
+   summed. Item-level metrics (GMV, freight % of GMV, AOV, Orders containing
+   items) can be split by category and seller.
 
 ## Dimensions
 
@@ -45,6 +49,7 @@ agree with this file; if they don't, this file wins and the others are fixed.
 | **GMV** | Sum of item prices, excluding freight, for orders in **any status**, canceled included | item | `fct_order_items.price` |
 | **Orders** | Orders placed, in any status, including the 775 with no items | order | `fct_deliveries` |
 | **AOV** (average order value) | GMV ÷ orders with at least one item | item | `fct_order_items` |
+| **Orders containing items** | Orders with at least one item matching the filters and split; per category or seller they overlap (rule 5) | item | `fct_order_items.order_id` |
 | **On-time delivery rate** | Orders delivered on or before the promised date ÷ delivered orders. Undelivered orders are left out, not counted as late | order | `fct_deliveries.delivery_status` |
 | **Average review score** | Mean `review_score` (1–5) over all reviews, including reviews of canceled orders | review | `fct_reviews` |
 | **Repeat-customer rate** | Share of customers, grouped by the date of their first order, who ordered again **on a later day**, at any time in the data | customer | `fct_deliveries` |
@@ -62,6 +67,7 @@ agree with this file; if they don't, this file wins and the others are fixed.
 | Is a second order on the same day a repeat? | No: only an order on a later day | 30% of second orders are same-day split baskets (project 1, decision record 006) | 3.1% of customers have 2+ orders; 2.2% came back on a later day |
 | Repeat "ever" or within a window? | Ever, at any time in the data | Matches project 1's headline. Caveat: recent cohorts had less time to come back, so their rate is understated | |
 | Late or undelivered? | Undelivered orders are excluded from the on-time rate | An order still in transit is not yet late | 2,965 orders not delivered |
+| "How many orders included category X?" | Orders containing items, filtered to X | It has a single answer; only summing across categories is wrong (rule 5) | 5,402 orders contained a health_beauty item in 2018 |
 | Orders with no items? | Counted in Orders and Cancellation rate; not in AOV's denominator | They were placed, but have no value | 775 orders (603 unavailable, 164 canceled) |
 
 ## Reconciliation with project 1

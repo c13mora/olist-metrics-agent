@@ -161,10 +161,19 @@ models:
         type: simple
         agg: sum
         expr: freight_value
+      # Exposed after the Phase 2 demo: the agent rebuilt it from GMV / AOV
+      # to count orders by category, so it is offered directly (decision 003).
       - name: orders_with_items
-        label: Orders with items
-        description: Orders that have at least one item. Building block of aov.
+        label: Orders containing items
+        description: >
+          Orders with at least one item matching the filters and split, e.g.
+          orders containing a health_beauty item. Counts per category or seller
+          overlap (one order can hold several), so never add them up; for all
+          orders use `orders`. Excludes orders with no items. Denominator of aov.
         type: simple
+        config:
+          meta:
+            agent: true
         agg: count_distinct
         expr: order_id
 
