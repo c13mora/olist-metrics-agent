@@ -7,6 +7,7 @@ dependencies = [
     "dbt-duckdb==1.11.1",
     "dbt-metricflow[dbt-duckdb]==0.16.0",
     "duckdb==1.5.5",
+    "mcp==2.3.0",
 ]
 
 [dependency-groups]
@@ -25,3 +26,5 @@ extend-select = ["I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The repo root, so tests import `server` the way `python -m server.app` does.
+pythonpath = ["."]

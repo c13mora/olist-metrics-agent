@@ -7,28 +7,34 @@ from collections.abc import Iterator
 import pytest
 from dbt_metricflow.cli.cli_configuration import CLIConfiguration
 
-METRICS_DIR = pathlib.Path(__file__).resolve().parent.parent / "metrics"
+from server.app import create_server
+from server.metrics_service import MetricsService, load_metricflow
 
 
 @pytest.fixture(scope="session")
 def mf_config() -> Iterator[CLIConfiguration]:
-    """MetricFlow set up on the dbt project in metrics/.
-
-    Needs project 1's marts (OLIST_DUCKDB_PATH) and a prior `dbt build`, since
-    queries run on the views that build creates.
-    """
-    if "OLIST_DUCKDB_PATH" not in os.environ:
-        pytest.fail("OLIST_DUCKDB_PATH is not set: build project 1 first (README).")
-    if not (METRICS_DIR / "target" / "semantic_manifest.json").exists():
-        pytest.fail("No semantic manifest: run `dbt build` in metrics/ first.")
-
-    # The profile's database path is relative to the working directory, as for
-    # dbt and mf, which always run from metrics/.
+    """MetricFlow set up on the dbt project in metrics/, exactly as the server
+    does it. Needs project 1's marts (OLIST_DUCKDB_PATH) and a prior
+    `dbt build`, since queries run on the views that build creates."""
     previous_cwd = pathlib.Path.cwd()
-    os.chdir(METRICS_DIR)
     try:
-        config = CLIConfiguration()
-        config.setup(dbt_profiles_path=METRICS_DIR, dbt_project_path=METRICS_DIR)
-        yield config
+        yield load_metricflow()
     finally:
         os.chdir(previous_cwd)
+
+
+@pytest.fixture(scope="session")
+def service(mf_config: CLIConfiguration) -> MetricsService:
+    return MetricsService(mf_config)
+
+
+@pytest.fixture(scope="session")
+def server(service: MetricsService):
+    return create_server(service)
+
+
+@pytest.fixture
+def anyio_backend() -> str:
+    # The MCP client is async; anyio's pytest plugin (installed with mcp) runs
+    # the tests marked @pytest.mark.anyio on asyncio.
+    return "asyncio"

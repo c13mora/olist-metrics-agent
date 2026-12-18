@@ -41,6 +41,9 @@ models:
         label: Customers
         description: Customers (people), counted on the day of their first order, i.e. new customers.
         type: simple
+        config:
+          meta:
+            agent: true
         agg: count
         expr: customer_unique_id
       - name: repeat_customer_rate
@@ -50,5 +53,8 @@ models:
           ordered again on a later day, at any time in the data. Same-day
           second orders don't count. Recent cohorts had less time to return.
         type: simple
+        config:
+          meta:
+            agent: true
         agg: average
         expr: case when has_ordered_again then 1.0 else 0.0 end

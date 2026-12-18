@@ -97,6 +97,10 @@ HAND_SQL_BY_MONTH = {
         select date_trunc('month', first_date) as month,
             avg(case when last_date > first_date then 1.0 else 0.0 end) as value
         from customers group by 1""",
+    "orders_with_items": f"""
+        select date_trunc('month', purchase_date) as month,
+            count(distinct order_id) as value
+        from {MART}.fct_order_items group by 1""",
     "customers": f"""
         with customers as (
             select min(purchase_date) as first_date
