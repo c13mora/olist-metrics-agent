@@ -98,7 +98,7 @@ and grain, with tests on 3+ known values.
 - [x] Input validation with clear errors (unknown metric, dimension or grain;
       bad dates) so the agent can self-correct
 - [ ] Unit tests for each tool and each error path (no LLM calls), run in CI
-- [ ] Connect to Claude Desktop/Code; 5 sample questions end-to-end,
+- [x] Connect to Claude Desktop/Code; 5 sample questions end-to-end,
       transcripts saved in `docs/`
 - [ ] Decision record 003
 
