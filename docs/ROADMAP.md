@@ -100,7 +100,7 @@ and grain, with tests on 3+ known values.
 - [ ] Unit tests for each tool and each error path (no LLM calls), run in CI
 - [x] Connect to Claude Desktop/Code; 5 sample questions end-to-end,
       transcripts saved in `docs/`
-- [ ] Decision record 003
+- [x] Decision record 003
 
 **Done when:** Claude Desktop/Code answers 5 sample questions end-to-end
 through the server.
