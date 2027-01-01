@@ -143,12 +143,12 @@ analysis is the selling point.
 file.
 
 ## Phase 4 — Write-up and polish (~3 h)
-- [ ] README for reviewers: problem → thesis → architecture diagram (Mermaid)
+- [x] README for reviewers: problem → thesis → architecture diagram (Mermaid)
       → results table → failure analysis → one business insight from the data
       → what it demonstrates (linked to decision records) → how to run → next
       steps → data licence
 - [ ] Demo GIF of the agent answering a tricky question correctly
-- [ ] Every number in the README recomputed from the eval output and the data
+- [x] Every number in the README recomputed from the eval output and the data
 - [ ] Best-practice checks pass (or exceptions documented)
 - [ ] Link the project 1 README and this one to each other (project 1 lists a
       semantic layer as a next step)
