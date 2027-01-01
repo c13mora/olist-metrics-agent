@@ -52,6 +52,7 @@ agree with this file; if they don't, this file wins and the others are fixed.
 | **Orders containing items** | Orders with at least one item matching the filters and split; per category or seller they overlap (rule 5) | item | `fct_order_items.order_id` |
 | **On-time delivery rate** | Orders delivered on or before the promised date ÷ delivered orders. Undelivered orders are left out, not counted as late | order | `fct_deliveries.delivery_status` |
 | **Average review score** | Mean `review_score` (1–5) over all reviews, including reviews of canceled orders | review | `fct_reviews` |
+| **Customers** (new customers) | People (`customer_unique_id`) counted on the date of their first order | customer | `fct_deliveries` |
 | **Repeat-customer rate** | Share of customers, grouped by the date of their first order, who ordered again **on a later day**, at any time in the data | customer | `fct_deliveries` |
 | **Freight % of GMV** | Sum of freight ÷ GMV, over the same items | item | `fct_order_items.freight_value` |
 | **Cancellation rate** | Orders that ended `canceled` or `unavailable` ÷ all orders | order | `fct_deliveries.order_status` |
