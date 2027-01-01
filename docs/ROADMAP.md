@@ -116,24 +116,24 @@ through the server.
       variant
 - [x] Anthropic API key in an environment variable; USD 10 prepaid credits,
       auto-reload off
-- [ ] Three variants, same model (Claude Haiku 4.5), same prompt shell, same
+- [x] Three variants, same model (Claude Haiku 4.5), same prompt shell, same
       agent loop, each ending with a `submit_answer` tool:
   - **A — raw text-to-SQL:** a read-only `run_sql` tool, with the mart schema
     and project 1's dbt column descriptions.
   - **B — metrics agent:** only the MCP tools, through the real server.
   - **C — raw SQL plus definitions:** A, plus `docs/metrics.md` in the
     prompt, to separate "knowing the definitions" from "using the tools".
-- [ ] Grading by code: tolerance per question, rankings in order,
+- [x] Grading by code: tolerance per question, rankings in order,
       "unanswerable" as its own answer; infra errors kept apart from wrong
       answers
-- [ ] Harness checks before any paid run: gold answers score 100%, a
+- [x] Harness checks before any paid run: gold answers score 100%, a
       constant answer ~0%, an induced API error lands as an error
-- [ ] Pilot on 3 questions; full-run cost projected from its measured usage
-- [ ] Full run: 30 questions × 3 variants × 3 runs; accuracy with confidence
+- [x] Pilot on 3 questions; full-run cost projected from its measured usage
+- [x] Full run: 30 questions × 3 variants × 3 runs; accuracy with confidence
       intervals, consistency over 3 runs, failure category per miss
-- [ ] One command reruns everything and regenerates `evals/results.md`:
+- [x] One command reruns everything and regenerates `evals/results.md`:
       summary table and failures by question type
-- [ ] Decision record 004
+- [x] Decision record 004
 
 If the gap is small, **do not tune the questions to get a better result.**
 Report it honestly and analyse which question types each variant fails. That
