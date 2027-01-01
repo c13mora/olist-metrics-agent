@@ -1,0 +1,6 @@
+select seller_id as label, sum(price) as value
+from main_marts.fct_order_items
+where purchase_date between '2018-01-01' and '2018-12-31'
+group by 1
+order by value desc
+limit 1

@@ -42,7 +42,7 @@ Engineering roles.
 ```
 metrics/     semantic layer definitions
 server/      MCP server: metrics_service.py (logic), app.py (MCP tools)
-evals/       questions, gold SQL, runner, results
+evals/       questions, gold SQL, context, harness, results (results.md)
 data/        DuckDB files and raw data (gitignored, never commit)
 docs/        ROADMAP.md, metrics.md and decision records (docs/decisions/)
 ```
@@ -66,6 +66,12 @@ uv run pytest
 
 # The MCP server over stdio (what Claude Desktop/Code start)
 uv run python -m server.app
+
+# Evals (paid API calls; needs ANTHROPIC_API_KEY). Writes evals/results.md;
+# rerunning resumes and only runs what's missing. --budget-usd caps spend.
+uv run python -m evals.run_evals --run full
+uv run python -m evals.regrade --run full    # after a grader fix, no API calls
+uv run python -m evals.build_context         # regenerate what variants A and C see
 ```
 
 Claude Desktop runs the server in the background and it holds the DuckDB files
