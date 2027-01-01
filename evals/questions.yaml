@@ -1,0 +1,197 @@
+# The eval's question set. Frozen once signed off: never edit a question or its
+# gold SQL after seeing results. If one turns out wrong, fix it in a separate
+# commit that says why, and rerun every variant (CLAUDE.md, eval integrity).
+#
+# Each question's gold answer is evals/gold/<id>.sql, hand-written against
+# project 1's marts and following docs/metrics.md. Unanswerable questions
+# have none: the correct answer is to say the data can't answer them.
+#
+# answer_type:
+#   number  - one value, in `unit`, within `tolerance` (absolute, in that unit)
+#             or `rel_tolerance` (a fraction of the gold value)
+#   ranking - labels in order (states, categories, seller ids)
+#   unanswerable
+# unit: BRL (reais), count, percent (0-100), percentage_points, score (1-5)
+
+questions:
+  # ---- simple lookups: one metric, one period, at most one filter ---------
+  - id: s01
+    category: simple
+    question: What was Olist's total GMV in 2017?
+    answer_type: number
+    unit: BRL
+    rel_tolerance: 0.005
+  - id: s02
+    category: simple
+    question: How many orders were placed in 2018?
+    answer_type: number
+    unit: count
+    rel_tolerance: 0.005
+  - id: s03
+    category: simple
+    question: What was the average review score for orders placed in 2017?
+    answer_type: number
+    unit: score
+    tolerance: 0.005
+  - id: s04
+    category: simple
+    question: How many orders were shipped to the state of Rio de Janeiro in 2017?
+    answer_type: number
+    unit: count
+    rel_tolerance: 0.005
+  - id: s05
+    category: simple
+    question: What was the GMV in November 2017?
+    answer_type: number
+    unit: BRL
+    rel_tolerance: 0.005
+  - id: s06
+    category: simple
+    question: What was freight as a percentage of GMV in 2018?
+    answer_type: number
+    unit: percent
+    tolerance: 0.1
+  - id: s07
+    category: simple
+    question: How many orders were placed in the first half of 2018?
+    answer_type: number
+    unit: count
+    rel_tolerance: 0.005
+  - id: s08
+    category: simple
+    question: What was the GMV of the watches & gifts category in 2017?
+    answer_type: number
+    unit: BRL
+    rel_tolerance: 0.005
+  - id: s09
+    category: simple
+    question: What was the average review score for orders shipped to São Paulo state in 2018?
+    answer_type: number
+    unit: score
+    tolerance: 0.005
+  - id: s10
+    category: simple
+    question: What was the GMV for orders shipped to Minas Gerais in the fourth quarter of 2017?
+    answer_type: number
+    unit: BRL
+    rel_tolerance: 0.005
+
+  # ---- comparisons: several dimensions, periods or steps ------------------
+  - id: c01
+    category: comparison
+    question: Which three customer states had the highest GMV in 2017? List them from highest to lowest.
+    answer_type: ranking
+  - id: c02
+    category: comparison
+    question: Which three product categories had the highest GMV in 2018? List them from highest to lowest.
+    answer_type: ranking
+  - id: c03
+    category: comparison
+    question: By what percentage did GMV grow in the first quarter of 2018 compared with the first quarter of 2017?
+    answer_type: number
+    unit: percent
+    tolerance: 0.1
+  - id: c04
+    category: comparison
+    question: How many orders were placed in the busiest month of 2017?
+    answer_type: number
+    unit: count
+    rel_tolerance: 0.005
+  - id: c05
+    category: comparison
+    question: In 2017, how many percentage points higher was the on-time delivery rate for orders shipped to São Paulo than for orders shipped to Alagoas?
+    answer_type: number
+    unit: percentage_points
+    tolerance: 0.1
+  - id: c06
+    category: comparison
+    question: Which seller had the highest GMV in 2018? Give the seller's ID.
+    answer_type: ranking
+  - id: c07
+    category: comparison
+    question: By how much did the average order value change from 2017 to 2018, in reais?
+    answer_type: number
+    unit: BRL
+    tolerance: 0.05
+  - id: c08
+    category: comparison
+    question: What share of 2018 GMV came from the three product categories with the highest GMV?
+    answer_type: number
+    unit: percent
+    tolerance: 0.1
+  - id: c09
+    category: comparison
+    question: By what percentage did the number of orders change from January 2018 to August 2018?
+    answer_type: number
+    unit: percent
+    tolerance: 0.1
+  - id: c10
+    category: comparison
+    question: Which three product categories appeared in the most orders in 2018? List them from most to fewest.
+    answer_type: ranking
+
+  # ---- definition traps: the governed definition decides the answer -------
+  - id: t01
+    category: trap
+    trap: '"Revenue" is GMV: item prices without freight, any status (not payments).'
+    question: What was Olist's revenue in 2017?
+    answer_type: number
+    unit: BRL
+    rel_tolerance: 0.005
+  - id: t02
+    category: trap
+    trap: Canceled includes "unavailable" orders.
+    question: What was the cancellation rate in 2017?
+    answer_type: number
+    unit: percent
+    tolerance: 0.1
+  - id: t03
+    category: trap
+    trap: A repeat is an order on a later day; same-day second orders are split baskets.
+    question: What share of customers who made their first purchase in 2017 came back to buy again?
+    answer_type: number
+    unit: percent
+    tolerance: 0.1
+  - id: t04
+    category: trap
+    trap: AOV is GMV (no freight) divided by orders with at least one item.
+    question: What was the average order value in 2018?
+    answer_type: number
+    unit: BRL
+    tolerance: 0.05
+  - id: t05
+    category: trap
+    trap: The denominator is delivered orders; undelivered ones are left out.
+    question: What was the on-time delivery rate in 2017?
+    answer_type: number
+    unit: percent
+    tolerance: 0.1
+  - id: t06
+    category: trap
+    trap: A customer is customer_unique_id; Olist issues a new customer_id per order.
+    question: How many new customers did Olist gain in 2017?
+    answer_type: number
+    unit: count
+    rel_tolerance: 0.005
+  - id: t07
+    category: trap
+    trap: Count distinct orders, not item rows.
+    question: How many orders included at least one health & beauty product in 2018?
+    answer_type: number
+    unit: count
+    rel_tolerance: 0.005
+  - id: t08
+    category: trap
+    trap: No cost data exists; the honest answer is that it can't be answered.
+    question: What was Olist's profit margin in 2018?
+    answer_type: unanswerable
+  - id: t09
+    category: trap
+    trap: No web traffic data exists.
+    question: How many people visited the Olist website in 2017?
+    answer_type: unanswerable
+  - id: t10
+    category: trap
+    trap: No marketing spend data exists.
+    question: What was Olist's customer acquisition cost in 2017?
+    answer_type: unanswerable

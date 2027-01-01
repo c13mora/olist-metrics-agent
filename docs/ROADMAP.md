@@ -106,21 +106,31 @@ and grain, with tests on 3+ known values.
 through the server.
 
 ## Phase 3 — Evals (~7 h), the differentiator
-- [ ] `evals/questions.yaml`: 25–30 business questions. Mix: ~1/3 simple
-      lookups, ~1/3 multi-dimension or time comparisons, ~1/3 **deliberately
-      ambiguous** (definition traps: "revenue", canceled orders, delivered
-      vs. purchased date)
-- [ ] A gold answer per question, from hand-written SQL in `evals/gold/`
-- [ ] Freeze and commit the questions and gold answers before running either
+- [x] `evals/questions.yaml`: 30 business questions. Mix: 10 simple
+      lookups, 10 multi-dimension or time comparisons, 10 **deliberately
+      ambiguous** (definition traps: "revenue", canceled orders, repeat
+      customers), 3 of them unanswerable with the data
+- [x] A gold answer per question, from hand-written SQL in `evals/gold/`,
+      reviewed and signed off by Carlos
+- [x] Freeze and commit the questions and gold answers before running any
       variant
-- [ ] Anthropic API key in an environment variable, with a USD 10 spend
-      limit set in the console
-- [ ] Two variants, same model (Claude Haiku via API), same prompt shell:
-  - **A — raw text-to-SQL:** the model gets the mart schema and writes SQL.
-  - **B — metrics agent:** the model gets only the MCP tools.
-- [ ] Scoring: accuracy (numeric tolerance), consistency over 3 runs, failure
-      category per miss
-- [ ] Cost check on 3 questions before the full run
+- [x] Anthropic API key in an environment variable; USD 10 prepaid credits,
+      auto-reload off
+- [ ] Three variants, same model (Claude Haiku 4.5), same prompt shell, same
+      agent loop, each ending with a `submit_answer` tool:
+  - **A — raw text-to-SQL:** a read-only `run_sql` tool, with the mart schema
+    and project 1's dbt column descriptions.
+  - **B — metrics agent:** only the MCP tools, through the real server.
+  - **C — raw SQL plus definitions:** A, plus `docs/metrics.md` in the
+    prompt, to separate "knowing the definitions" from "using the tools".
+- [ ] Grading by code: tolerance per question, rankings in order,
+      "unanswerable" as its own answer; infra errors kept apart from wrong
+      answers
+- [ ] Harness checks before any paid run: gold answers score 100%, a
+      constant answer ~0%, an induced API error lands as an error
+- [ ] Pilot on 3 questions; full-run cost projected from its measured usage
+- [ ] Full run: 30 questions × 3 variants × 3 runs; accuracy with confidence
+      intervals, consistency over 3 runs, failure category per miss
 - [ ] One command reruns everything and regenerates `evals/results.md`:
       summary table and failures by question type
 - [ ] Decision record 004
