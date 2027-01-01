@@ -123,6 +123,28 @@ def test_label_normalization(label, normal):
     assert normalize_label(label) == normal
 
 
+def test_single_label_in_value_is_accepted(gold):
+    # c06 asks for one seller ID; a label in `value` counts like a one-item ranking.
+    q = BY_ID["c06"]
+    right = {
+        "answerable": True,
+        "value": gold["c06"][0],
+        "unit": "other",
+        "explanation": "x",
+    }
+    wrong = {
+        "answerable": True,
+        "value": "not-the-seller",
+        "unit": "other",
+        "explanation": "x",
+    }
+    assert grade(q, gold["c06"], right)["correct"]
+    assert not grade(q, gold["c06"], wrong)["correct"]
+    # A multi-item ranking can't be answered with a single label.
+    three = {"answerable": True, "value": "SP", "unit": "other", "explanation": "x"}
+    assert not grade(BY_ID["c01"], gold["c01"], three)["correct"]
+
+
 def test_ranking_order_matters(gold):
     q = BY_ID["c01"]
     swapped = {"answerable": True, "ranking": ["RJ", "SP", "MG"], "explanation": "x"}

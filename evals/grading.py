@@ -74,6 +74,13 @@ def grade(
 
     if kind == "ranking":
         ranking = answer.get("ranking")
+        # A one-item answer ("give the seller's ID") is a label, not a list,
+        # and the prompt only says numbers go in `value` and lists in
+        # `ranking`. Accept the label from `value` too. Added after the first
+        # full run, where variant C put the right ID there in all 3 runs
+        # (decision 004); it applies to every variant.
+        if not ranking and len(gold) == 1 and isinstance(answer.get("value"), str):
+            ranking = [answer["value"]]
         if not isinstance(ranking, list) or not ranking:
             return result(False, "no ranking")
         submitted = [normalize_label(x) for x in ranking]
