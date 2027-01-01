@@ -24,6 +24,8 @@ import yaml
 
 from evals.agent import HarnessError, run_case
 from evals.grading import grade
+from evals.pricing import call_cost
+from evals.report import write as write_report
 from evals.variants import build_variants
 
 EVALS = pathlib.Path(__file__).resolve().parent
@@ -83,6 +85,12 @@ async def main() -> None:
     parser.add_argument("--reps", type=int, default=3)
     parser.add_argument("--concurrency", type=int, default=4)
     parser.add_argument("--model", default=MODEL)
+    parser.add_argument(
+        "--budget-usd",
+        type=float,
+        default=6.0,
+        help="stop starting new cases once this much has been spent in this run",
+    )
     args = parser.parse_args()
 
     questions = load_questions()
@@ -108,9 +116,15 @@ async def main() -> None:
                 if (q["id"], rep) not in done:
                     jobs.append((variant, q, rep, out))
 
+    spent = {"usd": 0.0, "skipped": 0}
+
     async def run_one(variant, q, rep, out) -> None:
         async with semaphore:
             key = {"question_id": q["id"], "rep": rep, "variant": variant.name}
+            if spent["usd"] >= args.budget_usd:
+                # Not written anywhere, so rerunning the command resumes here.
+                spent["skipped"] += 1
+                return
             try:
                 case = await asyncio.wait_for(
                     run_case(client, variant, q["question"], args.model), CASE_TIMEOUT_S
@@ -119,6 +133,7 @@ async def main() -> None:
                 append(out / "errors.jsonl", key | {"kind": "timeout"})
                 return
             except HarnessError as error:
+                spent["usd"] += sum(call_cost(c) for c in error.calls)
                 append(
                     out / "errors.jsonl",
                     key
@@ -130,6 +145,7 @@ async def main() -> None:
                 if case["status"] == "ok"
                 else {"correct": False, "reason": case["status"]}
             )
+            spent["usd"] += sum(call_cost(c) for c in case["calls"])
             trace = case.pop("trace")
             (out / "traces" / f"{q['id']}_rep{rep}.json").write_text(
                 json.dumps(trace, indent=2), encoding="utf-8"
@@ -149,6 +165,13 @@ async def main() -> None:
 
     print(f"{len(jobs)} cases to run on {args.model}")
     await asyncio.gather(*(run_one(*job) for job in jobs))
+    print(f"spent ${spent['usd']:.2f} this run", flush=True)
+    if spent["skipped"]:
+        print(
+            f"budget of ${args.budget_usd:.2f} reached: {spent['skipped']} cases not run;"
+            " rerun the same command to continue"
+        )
+    print(f"wrote {write_report(args.run)}")
 
 
 if __name__ == "__main__":
